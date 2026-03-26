@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color & Season Checker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Satisfy&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='meow.css') }}">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body {
+            background: linear-gradient(to right, black, rgb(69, 68, 68));
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 100vh;
+            padding: 0 10%;
+        }
+        
+        .left {
+            max-width: 50%;
+        }
+        
+        .cubes {
+            position: absolute;
+            top: 15%;
+            left: 70%;
+            transform-style: preserve-3d;
+        }
+        
+        .loop {
+            transform: rotateX(-35deg) rotateY(-45deg) translateZ(0.8em);
+            width: 3em;
+            height: 3em;
+        }
+        
+        @keyframes s {
+            to {
+                transform: scale3d(0.3, 0.3, 0.3);
+            }
+        }
+        
+        .item {
+            margin: -0.8em;
+            width: 1.2em;
+            height: 1.2em;
+            transform-origin: 51% 50% -0.4em;
+            box-shadow: 0 0 0.1em currentColor;
+            background: currentColor;
+            animation: s 0.6s cubic-bezier(0.45, 0.03, 0.51, 0.95) infinite alternate;
+        }
+        
+        .item:before,
+        .item:after {
+            position: absolute;
+            width: inherit;
+            height: inherit;
+            transform-origin: 0 100%;
+            box-shadow: inherit;
+            background: currentColor;
+            content: "";
+        }
+        
+        .item:before {
+            bottom: 100%;
+            transform: rotateX(90deg);
+        }
+        
+        .item:after {
+            left: 100%;
+            transform: rotateY(90deg);
+        }
+        
+        .item:nth-child(1) {
+            margin-top: 3.5em;
+            color: #fe1e52;
+            animation-delay: -1.2s;
+        }
+        
+        .item:nth-child(2) {
+            margin-top: 1.75em;
+            color: #fe4252;
+            animation-delay: -1s;
+        }
+        
+        .item:nth-child(3) {
+            margin-top: 0em;
+            color: #fe6553;
+            animation-delay: -0.8s;
+        }
+        
+        .item:nth-child(4) {
+            margin-top: -1.75em;
+            color: #fe8953;
+            animation-delay: -0.6s;
+        }
+        
+        .item:nth-child(5) {
+            margin-top: -3.5em;
+            color: #feac54;
+            animation-delay: -0.4s;
+        }
+        
+        .item:nth-child(6) {
+            margin-top: -5.25em;
+            color: #fed054;
+            animation-delay: -0.2s;
+        }
+        
+        h1.title {
+            position: absolute;
+            top: 7%;
+            left: 50%;
+            font-family: "Satisfy", cursive;
+            font-weight: 600;
+            font-style: italic;
+            font-size: 3rem;
+            color: #fffdcd;
+        }
+        
+        .card {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            background: rgb(0, 0, 0);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.5s ease-in-out;
+        }
+        
+        .card::before,
+        .card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(315deg, var(--color1, #4b4b4b), var(--color2, #000000));
+            transition: background 0.5s ease-in-out;
+        }
+        
+        .card::after {
+            filter: blur(30px);
+        }
+        
+        #video-wrapper {
+            width: 325px;
+            height: 300px;
+            background-color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.5s ease;
+        }
+        
+        .container {
+            margin-left: 100px;
+            padding-top: 20px;
+            width: 480px;
+            height: 360px;
+            border-radius: 1em;
+            overflow: hidden;
+            font-family: sans-serif;
+            margin-top: 20px;
+        }
+        
+        .palette {
+            display: flex;
+            flex-direction: column;
+            height: 340px;
+            width: 100%;
+            gap: 10px;
+        }
+        
+        .palette-row {
+            display: flex;
+            gap: 5px;
+            height: 75px;
+        }
+        
+        .color {
+            width: 75px;
+            height: 75px;
+            flex: 1 1 75px;
+            min-width: 75px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            letter-spacing: 1px;
+            transition: flex 0.1s linear;
+            border-radius: 0;
+            cursor: pointer;
+        }
+        
+        .color span {
+            opacity: 0;
+            transition: opacity 0.1s linear;
+            font-size: 12px;
+        }
+        
+        .color:hover {
+            flex: 1 1 85px;
+            box-shadow: rgba(255, 255, 255, 0.81) 0px 0px 7px 0px;
+        }
+        
+        .color:hover span {
+            opacity: 1;
+        }
+        
+        .button2 {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 16px;
+            font-family: 'Poppins', sans-serif;
+            color: white;
+            background-color: #fe6553;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .button2:hover {
+            background-color: #fed054;
+        }
+        /* Responsive Design with Media Queries */
+    @media (max-width: 768px) {
+        body {
+            flex-direction: column;
+            padding: 0 2%;
+            height: auto;
+        }
+
+        .left {
+            max-width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .cubes {
+            top: 10%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        h1.title {
+            font-size: 1.8rem;
+            top: 2%;
+        }
+
+        .card {
+            width: 90%;
+            height: 300px;
+            margin: 10px auto;
+        }
+
+        #video-wrapper {
+            width: 90%;
+            height: 60%;
+        }
+
+        .container {
+            width: 90%;
+            max-width: none;
+            margin: 10px auto;
+        }
+
+        .palette-row {
+            height: auto;
+            justify-content: center;
+        }
+
+        .color {
+            width: 60px;
+            height: 60px;
+            flex: 1 1 60px;
+            min-width: 45px;
+        }
+
+        .color:hover {
+            flex: 1 1 70px;
+        }
+
+        .button2 {
+            font-size: 14px;
+            padding: 8px 16px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        h1.title {
+            font-size: 1.5rem;
+        }
+
+        .card {
+            height: 250px;
+        }
+
+        #video-wrapper {
+            height: 50%;
+        }
+
+        .color {
+            width: 50px;
+            height: 50px;
+            flex: 1 1 50px;
+            min-width: 40px;
+        }
+
+        .color span {
+            font-size: 10px;
+        }
+
+       .button2 {
+            font-size: 12px;
+            padding: 6px 12px;
+        }
+    }
+.loader {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  --color: hsl(0, 0%, 87%);
+  --animation: 2s ease-in-out infinite;
+}
+
+.loader .circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 10px;
+  height: 10px;
+  border: solid 2px var(--color);
+  border-radius: 50%;
+  margin: 0 10px;
+  background-color: transparent;
+  animation: circle-keys var(--animation);
+}
+
+.loader .circle .dot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--color);
+  animation: dot-keys var(--animation);
+}
+
+.loader .circle .outline {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  animation: outline-keys var(--animation);
+}
+
+.circle:nth-child(2) {
+  animation-delay: 0.3s;
+}
+
+.circle:nth-child(3) {
+  animation-delay: 0.6s;
+}
+
+.circle:nth-child(4) {
+  animation-delay: 0.9s;
+}
+
+.circle:nth-child(5) {
+  animation-delay: 1.2s;
+}
+
+.circle:nth-child(2) .dot {
+  animation-delay: 0.3s;
+}
+
+.circle:nth-child(3) .dot {
+  animation-delay: 0.6s;
+}
+
+.circle:nth-child(4) .dot {
+  animation-delay: 0.9s;
+}
+
+.circle:nth-child(5) .dot {
+  animation-delay: 1.2s;
+}
+
+.circle:nth-child(1) .outline {
+  animation-delay: 0.9s;
+}
+
+.circle:nth-child(2) .outline {
+  animation-delay: 1.2s;
+}
+
+.circle:nth-child(3) .outline {
+  animation-delay: 1.5s;
+}
+
+.circle:nth-child(4) .outline {
+  animation-delay: 1.8s;
+}
+
+.circle:nth-child(5) .outline {
+  animation-delay: 2.1s;
+}
+
+@keyframes circle-keys {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  50% {
+    transform: scale(1.5);
+    opacity: 0.5;
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes dot-keys {
+  0% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(0);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes outline-keys {
+  0% {
+    transform: scale(0);
+    outline: solid 20px var(--color);
+    outline-offset: 0;
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(1);
+    outline: solid 0 transparent;
+    outline-offset: 20px;
+    opacity: 0;
+  }
+}
+    </style>
+</head>
+
+<body>
+    <div class="loop cubes left">
+        <div class="item cubes"></div>
+        <div class="item cubes"></div>
+        <div class="item cubes"></div>
+        <div class="item cubes"></div>
+        <div class="item cubes"></div>
+        <div class="item cubes"></div>
+    </div>
+    <div class="left">
+        <h1 class="title">COLORTOPIA</h1>
+    </div>
+
+    <div class="card">
+        <b></b>
+        <div id="video-wrapper">
+            <img src="{{ url_for('video_feed') }}" alt="Video Feed">
+        </div>
+        <div class="content">
+            <p class="result" id="color-result">Click a color to check<br><span>Season Match</span></p>
+            <div class="loader" id="loading-spinner" style="display: none;"> <!-- Added ID and initial hidden state -->
+                <div class="circle">
+                    <div class="dot"></div>
+                    <div class="outline"></div>
+                </div>
+                <div class="circle">
+                    <div class="dot"></div>
+                    <div class="outline"></div>
+                </div>
+                <div class="circle">
+                    <div class="dot"></div>
+                    <div class="outline"></div>
+                </div>
+                <div class="circle">
+                    <div class="dot"></div>
+                    <div class="outline"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="palette" id="best-palette">
+            {% for i in range(0, 24, 6) %}
+            <div class="palette-row">
+                {% for color_name, color_hex in all_colors[i:i+6] %}
+                <div class="color" data-color="{{ color_name }}" style="background-color: {{ color_hex }};">
+                    <span>{{ color_hex }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    <button class="button2" id="prev-button">Previous Colors</button>
+    <button class="button2" id="next-button">Accessories Colors</button>
+    <script>
+        $(document).ready(function () {
+            let selectedColors = ["#c3009c", "#c3009c"];
+            let currentOffset = 0;
+            let buttonClickCount = 0;
+            let season = "{{ season }}";  // Get the season from Flask
+
+            // Previous Colors button handler
+            $("#prev-button").click(function () {
+                if (currentOffset > 0) {
+                    currentOffset--;
+                    $.ajax({
+                        url: '/next_colors', // Reuse the same endpoint, assuming it handles offset correctly
+                        type: 'GET',
+                        data: {
+                            offset: currentOffset
+                        },
+                        success: function (response) {
+                            const allColors = response.all_colors;
+                            updatePalette(allColors);
+                        },
+                        error: function (error) {
+                            console.log("Error fetching previous colors:", error);
+                        }
+                    });
+                } else {
+                    console.log("No previous colors available.");
+                }
+            });
+
+            // Function to handle color click with loading spinner
+            function handleColorClick(element) {
+                var newColor = $(element).attr("data-color");
+                selectedColors.shift();
+                selectedColors.push($(element).find('span').text());
+
+                $(".card").css("--color1", selectedColors[0]);
+                $(".card").css("--color2", selectedColors[1]);
+
+                // Show loading spinner and hide result text
+                $("#loading-spinner").css("display", "flex"); // Show the loader
+                $("#color-result").hide(); // Hide the result text
+
+                // Delay for 3 seconds before making AJAX call
+                setTimeout(function () {
+                    $.ajax({
+                        url: '/check_color',
+                        type: 'POST',
+                        data: {
+                            color: newColor,
+                            season: season  // Pass the season to the backend
+                        },
+                        success: function (response) {
+                            const message = response.message;
+                            const colorName = newColor.toUpperCase().replace('_', ' ');
+                            // Update result text
+                            $('#color-result').html(`
+                                ${colorName}<br>
+                                <span>${message}</span>
+                            `);
+                            // Hide loading spinner and show result text
+                            $("#loading-spinner").css("display", "none"); // Hide the loader
+                            $("#color-result").show(); // Show the result text
+                        },
+                        error: function (error) {
+                            // Update result text on error
+                            $('#color-result').html(`
+                                ${newColor.toUpperCase().replace('_', ' ')}<br>
+                                <span>Error checking color</span>
+                            `);
+                            // Hide loading spinner and show result text
+                            $("#loading-spinner").css("display", "none"); // Hide the loader
+                            $("#color-result").show(); // Show the result text
+                        }
+                    });
+                }, 3000); // 3000 milliseconds = 3 seconds
+            }
+
+            // Initial color click handler
+            $(".color").click(function () {
+                handleColorClick(this);
+            });
+
+            // Handler for "Accessories Colors" button (Next)
+            $("#next-button").click(function () {
+                buttonClickCount++;
+                currentOffset++;
+
+                // No need to check buttonClickCount === 5 anymore; we'll redirect when colors are exhausted
+                $.ajax({
+                    url: '/next_colors',
+                    type: 'GET',
+                    data: {
+                        offset: currentOffset
+                    },
+                    success: function (response) {
+                        const allColors = response.all_colors;
+                        if (allColors.length === 0) {
+                            // Redirect to ./clone?season={{ season }} when no more colors are available
+                            window.location.href = `/clone?season=${season}`;
+                        } else {
+                            // Update the palette if there are still colors
+                            updatePalette(allColors);
+                        }
+                    },
+                    error: function (error) {
+                        console.log("Error fetching next colors:", error);
+                    }
+                });
+            });
+
+            // Function to update the palette with new colors
+            function updatePalette(allColors) {
+                const $palette = $('#best-palette');
+                $palette.empty();
+
+                for (let i = 0; i < 24; i += 6) {
+                    const $row = $('<div class="palette-row"></div>');
+                    for (let j = i; j < i + 6 && j < allColors.length; j++) {
+                        const [colorName, colorHex] = allColors[j];
+                        const $colorDiv = $(`
+                            <div class="color" data-color="${colorName}" style="background-color: ${colorHex};">
+                                <span>${colorHex}</span>
+                            </div>
+                        `);
+                        $row.append($colorDiv);
+                    }
+                    $palette.append($row);
+                }
+
+                // Rebind click events to new color elements
+                $(".color").click(function () {
+                    handleColorClick(this);
+                });
+            }
+        });
+    </script>
+    <script>(function () { function c() { var b = a.contentDocument || a.contentWindow.document; if (b) { var d = b.createElement('script'); d.innerHTML = "window.__CF$cv$params={r:'91d94370a913b0bd',t:'MTc0MTUwOTU4My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);"; b.getElementsByTagName('head')[0].appendChild(d) } } if (document.body) { var a = document.createElement('iframe'); a.height = 1; a.width = 1; a.style.position = 'absolute'; a.style.top = 0; a.style.left = 0; a.style.border = 'none'; a.style.visibility = 'hidden'; document.body.appendChild(a); if ('loading' !== document.readyState) c(); else if (window.addEventListener) document.addEventListener('DOMContentLoaded', c); else { var e = document.onreadystatechange || function () { }; document.onreadystatechange = function (b) { e(b); 'loading' !== document.readyState && (document.onreadystatechange = e, c()) } } } })();</script>
+    </body>
+
+</html>

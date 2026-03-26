@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Camera Feed</title>
+  <style>
+    body {
+      background: linear-gradient(to right, black, rgb(69, 68, 68));
+      color: white;
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    #face-not-detected {
+      display: none;
+      /* Initially hidden */
+      font-size: 35px;
+      color: red;
+      text-align: center;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    #face-not-detected div {
+      display: inline-block;
+      margin: 5px;
+      font-size: 35px;
+      animation: 2s obrot linear infinite;
+    }
+
+    /* Apply the same animation delays as the other texts */
+    #face-not-detected div:nth-child(1) {
+      animation-delay: 0s;
+    }
+
+    #face-not-detected div:nth-child(2) {
+      animation-delay: 0.1s;
+    }
+
+    #face-not-detected div:nth-child(3) {
+      animation-delay: 0.2s;
+    }
+
+    #face-not-detected div:nth-child(4) {
+      animation-delay: 0.3s;
+    }
+
+    #face-not-detected div:nth-child(5) {
+      animation-delay: 0.4s;
+    }
+
+    #face-not-detected div:nth-child(6) {
+      animation-delay: 0.5s;
+    }
+
+    #face-not-detected div:nth-child(7) {
+      animation-delay: 0.6s;
+    }
+
+    #face-not-detected div:nth-child(8) {
+      animation-delay: 0.7s;
+    }
+
+    #face-not-detected div:nth-child(9) {
+      animation-delay: 0.8s;
+    }
+
+    #face-not-detected div:nth-child(10) {
+      animation-delay: 0.9s;
+    }
+
+    #face-not-detected div:nth-child(11) {
+      animation-delay: 1s;
+    }
+
+    #face-not-detected div:nth-child(12) {
+      animation-delay: 1.1s;
+    }
+
+    #face-not-detected div:nth-child(13) {
+      animation-delay: 1.2s;
+    }
+
+    #face-not-detected div:nth-child(14) {
+      animation-delay: 1.3s;
+    }
+
+    #face-not-detected div:nth-child(15) {
+      animation-delay: 1.4s;
+    }
+
+    #face-not-detected div:nth-child(16) {
+      animation-delay: 1.5s;
+    }
+
+    #video-wrapper {
+      width: 500px;
+      height: 500px;
+      background-color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #text-box {
+      margin-top: 650px;
+      width: 500px;
+      height: 500px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: absolute;
+      pointer-events: none;
+      /* Prevents interference with video feed */
+    }
+
+    #text-box div {
+      display: inline-block;
+      margin: 5px;
+      font-size: 35px;
+      animation: 2s obrot linear infinite;
+    }
+
+    @keyframes obrot {
+      0% {
+        transform: rotateX(0);
+      }
+
+      12.5% {
+        transform: rotateX(90deg);
+      }
+
+      25% {
+        transform: rotateX(180deg);
+      }
+
+      37.5% {
+        transform: rotateX(270deg);
+      }
+
+      50% {
+        transform: rotateX(360deg);
+      }
+
+      100% {
+        transform: rotateX(360deg);
+      }
+    }
+
+    /* Animation delays for "Stand Still" */
+    #stand-still div:nth-child(1) {
+      animation-delay: 0s;
+    }
+
+    #stand-still div:nth-child(2) {
+      animation-delay: 0.1s;
+    }
+
+    #stand-still div:nth-child(3) {
+      animation-delay: 0.2s;
+    }
+
+    #stand-still div:nth-child(4) {
+      animation-delay: 0.3s;
+    }
+
+    #stand-still div:nth-child(5) {
+      animation-delay: 0.4s;
+    }
+
+    #stand-still div:nth-child(6) {
+      animation-delay: 0.5s;
+    }
+
+    #stand-still div:nth-child(7) {
+      animation-delay: 0.6s;
+    }
+
+    #stand-still div:nth-child(8) {
+      animation-delay: 0.7s;
+    }
+
+    #stand-still div:nth-child(9) {
+      animation-delay: 0.8s;
+    }
+
+    #stand-still div:nth-child(10) {
+      animation-delay: 0.9s;
+    }
+
+    /* Animation delays for "Detecting Your Skin" */
+    #detecting-skin div:nth-child(1) {
+      animation-delay: 0s;
+    }
+
+    #detecting-skin div:nth-child(2) {
+      animation-delay: 0.1s;
+    }
+
+    #detecting-skin div:nth-child(3) {
+      animation-delay: 0.2s;
+    }
+
+    #detecting-skin div:nth-child(4) {
+      animation-delay: 0.3s;
+    }
+
+    #detecting-skin div:nth-child(5) {
+      animation-delay: 0.4s;
+    }
+
+    #detecting-skin div:nth-child(6) {
+      animation-delay: 0.5s;
+    }
+
+    #detecting-skin div:nth-child(7) {
+      animation-delay: 0.6s;
+    }
+
+    #detecting-skin div:nth-child(8) {
+      animation-delay: 0.7s;
+    }
+
+    #detecting-skin div:nth-child(9) {
+      animation-delay: 0.8s;
+    }
+
+    #detecting-skin div:nth-child(10) {
+      animation-delay: 0.9s;
+    }
+
+    #detecting-skin div:nth-child(11) {
+      animation-delay: 1.0s;
+    }
+
+    #detecting-skin div:nth-child(12) {
+      animation-delay: 1.1s;
+    }
+
+    #detecting-skin div:nth-child(13) {
+      animation-delay: 1.2s;
+    }
+
+    #detecting-skin div:nth-child(14) {
+      animation-delay: 1.3s;
+    }
+
+    #detecting-skin div:nth-child(15) {
+      animation-delay: 1.4s;
+    }
+
+    #detecting-skin {
+      display: none;
+      /* Hidden by default */
+    }
+
+    /* Optional: Add a pulsing effect to "Detecting Your Skin" */
+    @keyframes pulse {
+      0% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.5;
+      }
+
+      100% {
+        opacity: 1;
+      }
+    }
+
+    #detecting-skin.active {
+      animation: pulse 1.5s infinite;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="video-wrapper">
+    <img id="video-feed" src="{{ url_for('video_feed') }}" alt="Video Feed">
+  </div>
+  <div id="text-box">
+    <!-- "Stand Still" text -->
+    <div id="stand-still">
+      <div>S</div>
+      <div>T</div>
+      <div>A</div>
+      <div>N</div>
+      <div>D</div>
+      <div>&nbsp;</div> <!-- Space -->
+      <div>S</div>
+      <div>T</div>
+      <div>I</div>
+      <div>L</div>
+      <div>L</div>
+    </div>
+    <!-- "Detecting Your Skin" text -->
+    <div id="detecting-skin">
+      <div>D</div>
+      <div>E</div>
+      <div>T</div>
+      <div>E</div>
+      <div>C</div>
+      <div>T</div>
+      <div>I</div>
+      <div>N</div>
+      <div>G</div>
+      <div>&nbsp;</div> <!-- Space -->
+      <div>Y</div>
+      <div>O</div>
+      <div>U</div>
+      <div>R</div>
+      <div>&nbsp;</div> <!-- Space -->
+      <div>S</div>
+      <div>K</div>
+      <div>I</div>
+      <div>N</div>
+    </div>
+    <div id="face-not-detected">
+      <div class="">F</div>
+      <div class="">A</div>
+      <div class="">C</div>
+      <div class="">E</div>
+      <div class="">&nbsp;</div>
+      <div class="">N</div>
+      <div class="">O</div>
+      <div class="">T</div>
+      <div class="">&nbsp;</div>
+      <div class="">D</div>
+      <div class="">E</div>
+      <div class="">T</div>
+      <div class="">E</div>
+      <div class="">C</div>
+      <div class="">T</div>
+      <div class="">E</div>
+      <div class="">D</div>
+      <div class="">!</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      function processCameraFeed() {
+        console.log("Starting camera feed processing after 5-second delay...");
+        const standStill = document.getElementById('stand-still');
+        const detectingSkin = document.getElementById('detecting-skin');
+        const faceNotDetected = document.getElementById('face-not-detected');
+
+        // Ensure initial visibility states
+        standStill.style.display = 'flex';
+        detectingSkin.style.display = 'none';
+        faceNotDetected.style.display = 'none';
+
+        setTimeout(function () {
+          fetch("{{ url_for('capture_frame') }}")
+            .then(response => {
+              const faceDetected = response.headers.get('X-Face-Detected') === 'true';
+              if (!response.ok) {
+                throw new Error(`Failed to capture frame: ${response.statusText}`);
+              }
+              if (!faceDetected) {
+                throw new Error('Face not detected');
+              }
+              return response.blob();
+            })
+            .then(blob => {
+              console.log("Frame captured successfully, preparing to process...");
+              standStill.style.display = 'none';
+              detectingSkin.style.display = 'flex';
+              detectingSkin.classList.add('active');
+
+              const formData = new FormData();
+              formData.append('image', blob, 'captured_frame.jpg');
+              const processFrameUrl = "{{ url_for('process_frame') }}" || "/process_frame";
+
+              return fetch(processFrameUrl, {
+                method: 'POST',
+                body: formData
+              });
+            })
+            .then(response => {
+              if (!response.ok) {
+                throw new Error(`Failed to process frame: ${response.statusText}`);
+              }
+              return response.json();
+            })
+            .then(data => {
+              const videoFeed = document.getElementById('video-feed');
+              if (videoFeed && data.image_data) {
+                const byteCharacters = atob(data.image_data);
+                const byteNumbers = new Array(byteCharacters.length);
+                for (let i = 0; i < byteCharacters.length; i++) {
+                  byteNumbers[i] = byteCharacters.charCodeAt(i);
+                }
+                const byteArray = new Uint8Array(byteNumbers);
+                videoFeed.src = URL.createObjectURL(new Blob([byteArray], { type: 'image/jpeg' }));
+              }
+
+              if (data.predicted_tone && ['winter', 'summer', 'spring', 'autumn'].includes(data.predicted_tone)) {
+                window.location.href = `/analyze?season=${data.predicted_tone}`;
+              } else {
+                throw new Error("Invalid or missing predicted_tone from backend");
+              }
+            })
+            .catch(error => {
+              console.error("Error in camera feed processing:", error);
+              standStill.style.display = 'none';
+              detectingSkin.style.display = 'none';
+              if (error.message === 'Face not detected') {
+                faceNotDetected.style.display = 'block';
+                setTimeout(() => {
+                  faceNotDetected.style.display = 'none';
+                  standStill.style.display = 'flex';
+                  processCameraFeed(); // Retry after showing error
+                }, 3000);
+              } else {
+                document.getElementById('text-box').innerHTML =
+                  '<div style="font-size: 20px; text-align: center;">Error: Could not detect skin tone. Please try again.</div>';
+              }
+            });
+        }, 5000);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', processCameraFeed);
+      } else {
+        processCameraFeed();
+      }
+    })();
+  </script>
+</body>
+
+</html>
